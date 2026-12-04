@@ -1,203 +1,135 @@
-# 🎭 BACKEND - Sistema Web Teatro La Divine
+# La Divine — Backend
 
-## 📌 Descripción del proyecto
+API REST para un sistema web de gestión de funciones teatrales, reservas y venta de entradas, desarrollado en equipo en la asignatura Ingeniería de Software de la Universidad Católica del Norte durante el primer semestre de 2026. El proyecto se realizó en un contexto de simulación profesional con un cliente.
 
-API REST para el sistema de gestión del Teatro La Divine. Este módulo expone los endpoints que permiten autenticar usuarios, gestionar cuentas, administrar funciones y procesar reservas de entradas.
+## Funcionalidades
 
-Proyecto desarrollado en el contexto de la asignatura **Ingeniería de Software**.
+- Autenticación mediante JWT, registro y administración de usuarios y roles.
+- Registro de funciones teatrales y consulta de cartelera con filtros de nombre y fecha.
+- Gestión de reservas y disponibilidad de asientos.
+- Integración con un servicio de pagos y generación de reportes de ventas.
+- Servicios de generación de documentos PDF, imágenes y correo electrónico.
 
----
+## Tecnologías y arquitectura
 
-## ⚙️ Cómo ejecutar el proyecto
+| Tecnología | Propósito |
+| --- | --- |
+| C#, ASP.NET Core y .NET 10 | API REST y lógica de negocio |
+| Entity Framework Core y Npgsql | Persistencia en PostgreSQL (Neon en el proyecto original) |
+| JWT Bearer y BCrypt | Autenticación y gestión de contraseñas |
+| Swagger / OpenAPI | Documentación de la API |
+| QuestPDF | Generación de documentos PDF |
+| Cloudinary y SendGrid | Servicios de imágenes y correo electrónico |
+| Dockerfile | Definición de contenedor incluida en el repositorio |
+
+La aplicación se organiza en controladores, servicios, interfaces, modelos y objetos de transferencia de datos (DTO). Los controladores reciben las solicitudes HTTP; los servicios encapsulan la lógica de negocio; Entity Framework Core gestiona la persistencia.
+
+```text
+.
+├── Program.cs
+├── backend.csproj
+├── appsettings.example.json
+├── Dockerfile
+├── Properties/
+└── src/
+    ├── Controller/           # Auth, User, Function, Reservation, Payment, Report
+    ├── Db/                   # Contexto, migraciones y Seeder
+    ├── Dtos/                 # Objetos de transferencia de datos
+    ├── Model/                # Entidades del dominio
+    ├── Services/             # Lógica de negocio y servicios externos
+    │   └── Interfaces/       # Contratos de servicios
+    ├── Templates/            # Plantillas de correo
+    └── Utils/                # Generación de JWT y utilidades
+```
+
+## Contribuciones personales
+
+Mi rol durante el proyecto académico fue líder de equipo y desarrollador de software. Las contribuciones técnicas identificadas en el historial incluyen:
+
+- Implementación del reporte de ventas y corrección de validaciones de sus datos.
+- Implementación de la consulta de cartelera y corrección de la visualización de funciones vigentes.
+- Integración de ramas y pull requests del equipo.
+
+El frontend se desarrolló en un repositorio separado. El conjunto de funcionalidades descrito corresponde al trabajo colectivo, no exclusivamente a mis aportes.
+
+## Configuración local
 
 ### Prerrequisitos
-- .NET 8 SDK
-- Acceso a internet (la base de datos está alojada en Neon - PostgreSQL en la nube)
 
-### Pasos
+- SDK de .NET 10.
+- Una instancia de PostgreSQL destinada a desarrollo.
+- Configuración de los servicios externos requeridos por las funcionalidades que se utilicen.
 
-1. Abre una terminal y posiciónate dentro de la carpeta `backend`.
-2. Crea el archivo `appsettings.json` en la raíz del proyecto con la siguiente estructura y completa los valores:
+El archivo `appsettings.example.json` es una plantilla, no contiene credenciales operativas y no se carga automáticamente. Copiarlo como `appsettings.json` para una configuración local o utilizar variables de entorno. Los archivos con secretos deben mantenerse fuera del control de versiones.
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=...; Database=...; Username=...; Password=...; SSL Mode=VerifyFull; Channel Binding=Require;"
-  },
-  "Jwt": {
-    "Key": "...",
-    "Issuer": "LaDivineApp",
-    "Audience": "LaDivineUsers",
-    "ExpireMinutes": 120
-  },
-  "Cloudinary": {
-    "CloudName": "...",
-    "ApiKey": "...",
-    "ApiSecret": "..."
-  },
-  "SendGrid": {
-    "ApiKey": "...",
-    "FromEmail": "...",
-    "FromName": "Teatro La Divine"
-  },
-  "TeatroConfig": {
-    "AdminEmail": "..."
-  }
-}
-```
+| Parámetro | Uso |
+| --- | --- |
+| `ConnectionStrings__DefaultConnection` | Cadena de conexión PostgreSQL |
+| `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`, `Jwt__ExpireMinutes` | Configuración y duración de JWT |
+| `PaymentApi__BaseUrl` | URL del servicio de pagos de desarrollo |
+| `Cloudinary__CloudName`, `Cloudinary__ApiKey`, `Cloudinary__ApiSecret` | Configuración del servicio de imágenes |
+| `SendGrid__ApiKey`, `SendGrid__FromEmail`, `SendGrid__FromName` | Configuración del servicio de correo |
+| `ADMIN_PASSWORD` | Contraseña de inicialización del administrador, según el entorno |
+| `ASPNETCORE_ENVIRONMENT` | Entorno de ejecución |
 
-3. Restaura las dependencias:
-```
+Los parámetros de Cloudinary y SendGrid están referenciados en los servicios de la versión actual. La plantilla incluye estos campos sin credenciales operativas. No utilizar cuentas, bases de datos ni servicios del proyecto original.
+
+### Restauración y compilación
+
+Desde la raíz de este repositorio:
+
+```bash
 dotnet restore
+dotnet build
 ```
 
-4. Levanta el servidor:
-```
-dotnet run
-```
+Para una ejecución local, configurar primero una base de datos de desarrollo, revisar las migraciones, el Seeder, los servicios de pagos y correo y los demás parámetros de inicio. El comando de ejecución del proyecto es `dotnet run`; no debe utilizarse con credenciales o infraestructura ajenas. Consultar `Properties/launchSettings.json` para los perfiles de ejecución. La documentación original describe Swagger en el entorno Development y CORS para el frontend local en `http://localhost:5173`.
 
-5. La API estará disponible en `http://localhost:5XXX`. La documentación interactiva (Swagger) estará en:
-```
-http://localhost:5XXX/swagger
-```
-> Swagger solo está disponible en entorno de desarrollo (`Development`).
+El frontend actual espera la URL base `http://localhost:5000/api`; ajustar la configuración local de ambos componentes si se utiliza otro puerto.
 
----
+## Referencia de endpoints
 
-## 🌐 CORS configurado
+Los siguientes endpoints fueron documentados por el equipo durante las dos primeras iteraciones. No constituyen un inventario exhaustivo de la versión final. Los controladores de pagos y reportes también están presentes en el código, pero sus rutas no se reproducen aquí sin verificarlas.
 
-El backend acepta solicitudes desde los siguientes orígenes:
+| Método | Ruta | Acceso documentado | Descripción |
+| --- | --- | --- | --- |
+| POST | `/api/auth/login` | Público | Inicio de sesión y emisión de JWT |
+| POST | `/api/auth/register` | Público | Registro de cliente |
+| PATCH | `/api/auth/change-password` | User, Admin | Cambio de contraseña |
+| GET | `/api/user` | Admin | Listado de usuarios |
+| GET | `/api/user/search?email=...` | Admin | Búsqueda por correo |
+| PATCH | `/api/user/{id}/status` | Admin | Habilitación o deshabilitación |
+| POST | `/api/function` | Admin | Registro de función (FUN-001) |
+| GET | `/api/function` | Admin | Listado de funciones |
+| GET | `/api/function/cartelera?name=&date=` | User, Admin | Consulta de funciones vigentes (FUN-002) |
+| GET | `/api/reservation/seats/{functionId}` | User, Admin | Disponibilidad de asientos (FUN-003) |
+| POST | `/api/reservation` | User | Creación de reserva (FUN-003) |
+| GET | `/api/reservation/my-reservations` | User | Historial de reservas (FUN-004) |
+| DELETE | `/api/reservation/{code}` | User | Anulación de reserva (TAR-002) |
 
-| Origen | Descripción |
-| :--- | :--- |
-| `http://localhost:5173` | Frontend en desarrollo local (Vite) |
-| `https://divinecommit-frontend.onrender.com` | Frontend desplegado en producción |
+Según la documentación original, los endpoints de reserva identifican al usuario a partir del token JWT.
 
----
+## Casos de prueba documentados
 
-## 👑 Endpoints implementados (Iteración 1)
+| Caso | Resultado esperado documentado |
+| --- | --- |
+| Credenciales incorrectas | HTTP 401 con mensaje de error |
+| Token ausente o inválido | HTTP 401 Unauthorized |
+| Búsqueda de correo no registrado | Mensaje de usuario no registrado |
+| Fecha de función pasada | Rechazo de la fecha |
+| Conflicto de día de función | Mensaje de función existente |
+| Asiento no disponible | Rechazo de selección |
+| Usuario sin reservas | Mensaje de ausencia de reservas |
+| Anulación de reserva no pagada | Rechazo de la anulación |
 
-### 🔐 Auth — `/api/auth`
+Son casos de prueba de la documentación original; no se presentan como resultados de pruebas ejecutadas sobre esta copia.
 
-| Método | Ruta | Rol | Descripción |
-| :--- | :--- | :--- | :--- |
-| POST | `/api/auth/login` | Público | Inicia sesión y retorna un JWT |
-| POST | `/api/auth/register` | Público | Registra un nuevo cliente |
-| PATCH | `/api/auth/change-password` | User, Admin | Cambia la contraseña del usuario autenticado |
+## Convenciones de desarrollo
 
-### 👤 User — `/api/user`
+Código fuente preferentemente en inglés y documentación en español. Clases, interfaces y DTO en PascalCase; variables y parámetros en camelCase; interfaces con prefijo `I`.
 
-| Método | Ruta | Rol | Descripción |
-| :--- | :--- | :--- | :--- |
-| GET | `/api/user` | Admin | Lista todos los usuarios del sistema |
-| GET | `/api/user/search?email=...` | Admin | Busca un usuario por correo electrónico |
-| PATCH | `/api/user/{id}/status` | Admin | Habilita o deshabilita un usuario |
+## Sobre esta copia
 
----
+Proyecto académico colaborativo adaptado para portafolio. Se conserva la atribución del equipo en el historial Git. El historial de esta copia fue reescrito para retirar archivos de configuración sensibles; por ello algunos identificadores y la cantidad de commits únicos difieren del original. Se verificó la correspondencia del contenido versionado de las 109 versiones originales, exceptuando los archivos de configuración retirados.
 
-## 🎟️ Endpoints implementados (Iteración 2)
-
-### 🎭 Function — `/api/function`
-
-| Método | Ruta | Rol | Descripción |
-| :--- | :--- | :--- | :--- |
-| POST | `/api/function` | Admin | Registra una nueva función (FUN-001). Recibe `multipart/form-data` para la imagen de portada |
-| GET | `/api/function` | Admin | Lista todas las funciones registradas |
-| GET | `/api/function/cartelera?name=&date=` | User, Admin | Retorna funciones vigentes con filtro opcional por nombre y fecha (FUN-002) |
-
-### 🎫 Reservation — `/api/reservation`
-
-| Método | Ruta | Rol | Descripción |
-| :--- | :--- | :--- | :--- |
-| GET | `/api/reservation/seats/{functionId}` | User, Admin | Retorna los asientos de una función con su estado de disponibilidad (FUN-003) |
-| POST | `/api/reservation` | User | Crea una reserva con los asientos seleccionados para el usuario autenticado (FUN-003) |
-| GET | `/api/reservation/my-reservations` | User | Retorna el historial de reservas del usuario autenticado (FUN-004) |
-| DELETE | `/api/reservation/{code}` | User | Anula una reserva por código y libera los asientos asociados (TAR-002) |
-
-> Todos los endpoints de reserva obtienen el identificador del usuario desde el token JWT, sin necesidad de enviarlo en el cuerpo de la petición.
-
----
-
-## 🏗️ Tecnologías y Estructura
-
-* **Framework:** ASP.NET Core (C#)
-* **Arquitectura:** MVC (Controllers / Services / Models)
-* **Base de datos:** PostgreSQL en la nube (Neon), accedida con Entity Framework Core
-* **Almacenamiento de imágenes:** Cloudinary
-* **Envío de correos:** SendGrid
-* **Autenticación:** JWT Bearer (expiración: 120 minutos)
-
-Estructura de carpetas:
-
-```
-backend/
-│
-├── src/
-│   ├── Controller/        # Controladores REST
-│   │   ├── AuthController.cs
-│   │   ├── FunctionController.cs
-│   │   ├── ReservationController.cs
-│   │   └── UserController.cs
-│   ├── Db/                # Contexto de base de datos (Entity Framework Core) y Seeder
-│   ├── Dtos/              # Objetos de transferencia de datos
-│   │   ├── Function/      # CreateFunction, BillboardFunctionDto
-│   │   ├── Reservation/   # ReservationDto, CreateReservation, etc.
-│   │   ├── Seat/          # SeatDto
-│   │   └── Users/
-│   ├── Model/             # Modelos de dominio (Function, Reservation, Role, Seat, User)
-│   ├── Services/          # Lógica de negocio
-│   │   ├── Interfaces/    # IAuthServices, ICloudinaryServices, IFunctionServices,
-│   │   │                  # IReservationServices, ISendGridEmailServices
-│   │   ├── AuthServices.cs
-│   │   ├── CloudinaryServices.cs
-│   │   ├── FunctionServices.cs
-│   │   ├── ReservationServices.cs
-│   │   └── SendGridEmailServices.cs
-│   └── Utils/
-│       └── GenerateToken.cs   # Generación de JWT
-└── Properties/
-```
-
----
-
-## 💻 Estándares de programación
-
-### 🔹 Idioma
-* **Código fuente:** En **Inglés** (controladores, servicios, modelos, variables, rutas).
-  > ⚠️ Se reconoce que existen algunos deslices puntuales en español dentro del código fuente (principalmente en nombres de DTOs), los cuales no afectan el funcionamiento del sistema y serán corregidos en futuras iteraciones.
-* **Documentación:** El README.md y comentarios en **Español**.
-
-### 🔹 Nombres
-* Clases, interfaces y DTOs: PascalCase
-* Variables locales y parámetros: camelCase
-* Interfaces: prefijo `I` (ej.: `IAuthServices`, `IFunctionServices`)
-
----
-
-## 🧪 Casos de prueba Backend
-
-| Caso | Endpoint | Resultado esperado |
-| :--- | :--- | :--- |
-| Credenciales incorrectas | POST `/api/auth/login` | 401 con mensaje de error |
-| Token ausente o inválido | Cualquier endpoint protegido | 401 Unauthorized |
-| Correo no registrado | GET `/api/user/search?email=...` | Mensaje: "El correo electrónico ingresado no se encuentra registrado" |
-| Fecha de función pasada | POST `/api/function` | Mensaje: "La fecha y hora de la función no puede ser anterior a la fecha actual" |
-| Conflicto de día | POST `/api/function` | Mensaje: "Ya existe una función registrada para este día" |
-| Asiento no disponible | POST `/api/reservation` | Mensaje: "El asiento seleccionado no se encuentra disponible" |
-| Sin reservas | GET `/api/reservation/my-reservations` | Mensaje: "No hay reservas asociadas a su usuario" |
-| Anular reserva no pagada | DELETE `/api/reservation/{code}` | Mensaje: "Esta reserva no puede ser anulada" |
-
----
-
-## 👥 Integrantes
-
-* Martín Alejandro Solari Garrido
-* Daniel Antonio Días Vargas
-* Gianny Alfredo Paredes Araya
-* Juan José Gómez Vergara
-
----
-
-## 📌 Estado del proyecto
-✅ **Iteración 1 Finalizada** – Autenticación, gestión de usuarios y control de acceso implementados.  
-✅ **Iteración 2 Finalizada** – Registro de funciones, cartelera, reserva y consulta de reservas integrados.
+La configuración de ejemplo es posterior al proyecto académico. La compilación, las pruebas y el despliegue de esta copia no han sido verificados nuevamente.
