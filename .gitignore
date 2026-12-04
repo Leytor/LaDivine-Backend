@@ -455,5 +455,6 @@ $RECYCLE.BIN/
 
 appsettings.json
 appsettings.*.json
+!appsettings.example.json
 ERS_Divine.md
 claude.md
